@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth *)",
+      "Bash(git -C /Users/lorisplassonsimoni/ha-room-overview-card status)",
+      "Bash(git --version)"
+    ]
+  }
+}
