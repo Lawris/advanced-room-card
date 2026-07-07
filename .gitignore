@@ -1,3 +1,7 @@
 node_modules
 CLAUDE.md
 .claude/
+
+# Local dev build variant (not distributed)
+dist/advanced-room-card-dev.js
+dist/advanced-room-card-dev.js.map

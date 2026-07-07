@@ -5,8 +5,9 @@
   "main": "dist/advanced-room-card.js",
   "scripts": {
     "build": "rollup -c",
+    "build:dev": "CARD_VARIANT=dev rollup -c",
     "watch": "rollup -c --watch",
-    "dev": "NODE_ENV=development concurrently \"rollup -c --watch\" \"http-server dist -p 5001 --cors -c-1\""
+    "dev": "NODE_ENV=development CARD_VARIANT=dev concurrently \"rollup -c --watch\" \"http-server dist -p 5001 --cors -c-1\""
   },
   "keywords": [
     "home-assistant",

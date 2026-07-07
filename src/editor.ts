@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { EDITOR_TAG, CARD_TYPE } from "./constants.js";
 import type {
   HomeAssistant,
   HassFloorEntry,
@@ -23,7 +24,7 @@ function uid(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-@customElement("advanced-room-card-editor")
+@customElement(EDITOR_TAG)
 export class AdvancedRoomCardEditor extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: AdvancedRoomCardConfig;
@@ -32,7 +33,7 @@ export class AdvancedRoomCardEditor extends LitElement {
     this._config = {
       title: "",
       ...config,
-      type: config.type || "custom:advanced-room-card",
+      type: config.type || CARD_TYPE,
       floors: (config.floors || []).map((f) => ({
         ...f,
         rooms: f.rooms || [],

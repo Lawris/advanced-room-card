@@ -8,6 +8,7 @@ import {
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import "./editor.js";
+import { CARD_TAG, EDITOR_TAG, CARD_TYPE, CARD_NAME } from "./constants.js";
 import type {
   HomeAssistant,
   HassEntity,
@@ -236,8 +237,8 @@ export interface DerivedFloor {
 
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
-  type: "advanced-room-card",
-  name: "Advanced Room Card",
+  type: CARD_TAG,
+  name: CARD_NAME,
   description:
     "Collapsable room list sorted by presence, with per-floor breakdown on expand.",
 });
@@ -252,7 +253,7 @@ const mdiUnfoldLess =
    Main card
    ══════════════════════════════════════════════════════════ */
 
-@customElement("advanced-room-card")
+@customElement(CARD_TAG)
 export class AdvancedRoomCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() protected _config!: AdvancedRoomCardConfig;
@@ -305,12 +306,12 @@ export class AdvancedRoomCard extends LitElement {
   }
 
   public static getConfigElement(): HTMLElement {
-    return document.createElement("advanced-room-card-editor");
+    return document.createElement(EDITOR_TAG);
   }
 
   public static getStubConfig(): AdvancedRoomCardConfig {
     return {
-      type: "custom:advanced-room-card",
+      type: CARD_TYPE,
       title: "Home",
       floors: [],
       max_rooms: 5,
@@ -319,7 +320,7 @@ export class AdvancedRoomCard extends LitElement {
 
   private _storageKey(): string {
     const key = this._config?.title || "default";
-    return `advanced-room-card:expanded:${key}`;
+    return `${CARD_TAG}:expanded:${key}`;
   }
 
   private _toggleExpanded(): void {
