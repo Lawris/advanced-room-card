@@ -138,12 +138,35 @@ floors:
 
 ```bash
 npm install
-npm run build      # one-off build to dist/
-npm run watch      # rebuild on save
-npm run dev        # watch + serve dist/ over HTTP for a live HA resource
+npm run build      # one-off production build → dist/advanced-room-card.js
+npm run watch      # production build, rebuild on save
+npm run build:dev  # one-off dev build → dist/advanced-room-card-dev.js
+npm run dev        # dev build, watch + serve over HTTP for a live HA resource
 ```
 
-The source is TypeScript + [Lit](https://lit.dev/); the build (Rollup) outputs a single ES module to `dist/advanced-room-card.js`. To test against a live HA instance, add a resource pointing at your dev server, e.g. `http://<your-machine>:5001/advanced-room-card.js`.
+The source is TypeScript + [Lit](https://lit.dev/); the build (Rollup) outputs a single ES module. To test against a live HA instance, add a Lovelace resource (**Settings → Dashboards → ⋮ → Resources**, type **JavaScript Module**) pointing at your dev server, e.g. `http://<your-machine>:5001/advanced-room-card-dev.js`.
+
+### Running the dev build alongside the released card
+
+The released and locally-developed builds register the same custom element and card `type`, so loading both as-is would collide. The **dev variant** avoids this: `npm run build:dev` (and `npm run dev`) suffix every registration name with `-dev`, producing a fully independent card.
+
+| | Released (HACS) | Dev build |
+| --- | --- | --- |
+| Output file | `dist/advanced-room-card.js` | `dist/advanced-room-card-dev.js` |
+| Card `type:` | `custom:advanced-room-card` | `custom:advanced-room-card-dev` |
+| Picker name | Advanced Room Card | Advanced Room Card (Dev) |
+
+Because the element name, card type, and expand/collapse `localStorage` key all differ, both can be added to the **same dashboard** at once with no conflicts — handy for comparing a change against the released version.
+
+To use it:
+
+1. Run `npm run dev` (watch-builds `advanced-room-card-dev.js` and serves it on port 5001 with CORS).
+2. Add a resource pointing at `http://<your-machine>:5001/advanced-room-card-dev.js` (JavaScript Module).
+3. Add a card with `type: custom:advanced-room-card-dev` (shown as **Advanced Room Card (Dev)** in the picker).
+
+The dev artifact is git-ignored and never distributed.
+
+> **Cache:** HA caches card resources aggressively. After a rebuild, bump a query string on the resource URL (`…-dev.js?v=2`) or do an empty-cache reload to pick up changes.
 
 ## License
 
