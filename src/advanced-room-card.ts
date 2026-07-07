@@ -290,6 +290,20 @@ export class AdvancedRoomCard extends LitElement {
     return Math.max(1, Math.ceil(max / 2));
   }
 
+  /**
+   * Sections-view grid sizing. `rows: "auto"` lets the height adapt to the
+   * collapsed/expanded content while keeping the column span (width) fixed, so
+   * toggling never changes the card's width. User-set `grid_options` still
+   * override these defaults, and apply equally in both states.
+   */
+  public getGridOptions(): Record<string, unknown> {
+    return {
+      columns: 12,
+      rows: "auto",
+      min_columns: 6,
+    };
+  }
+
   public static getConfigElement(): HTMLElement {
     return document.createElement("advanced-room-card-editor");
   }
@@ -643,7 +657,13 @@ export class AdvancedRoomCard extends LitElement {
      ══════════════════════════════════════════════════════════ */
 
   static styles: CSSResultGroup = css`
+    :host {
+      display: block;
+      width: 100%;
+    }
     ha-card {
+      width: 100%;
+      box-sizing: border-box;
       padding: 12px 12px 16px;
     }
     .card-header {
