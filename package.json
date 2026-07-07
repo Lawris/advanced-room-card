@@ -16,7 +16,7 @@
     "motion",
     "presence"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "devDependencies": {
     "rollup": "^4.9.0",
     "@rollup/plugin-node-resolve": "^15.2.0",

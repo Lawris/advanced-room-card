@@ -67,4 +67,4 @@ Point your HA instance at the dev build by adding a resource:
 
 ## License
 
-MIT
+[GNU General Public License v3.0 or later](LICENSE)
