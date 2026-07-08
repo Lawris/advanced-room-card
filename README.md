@@ -1,20 +1,31 @@
 # Advanced Room Card
 
-A custom [Home Assistant](https://www.home-assistant.io/) Lovelace card that gives you a **presence-aware, floor-organised overview of your home** — and collapses down to a compact "where's the action right now" list for phones and wall tablets.
+<img src="img/hero.png" width="50%">
 
-Rooms and floors continuously re-sort themselves by presence, each room lights up with the real colour of its lights, and every room is fully controllable. The whole thing is built from the UI — no YAML required.
+A custom Lovelace card that leverages [Home Assistant](https://www.home-assistant.io/)'s **Floors and Areas** feature to give you a **presence-aware, overview of your home**.
 
 ## Features
 
-- **Two views in one card.** A compact **collapsed** view shows the top _N_ rooms by presence (floor-agnostic — the room you're most likely in floats to the top). Tap the toggle to **expand** into the full per-floor breakdown. The state can persist across reloads.
-- **Dynamic presence sorting.** Currently-occupied rooms always come first, then rooms are ordered by _most recent_ presence. Floors are ordered the same way — the floor with active (or most recent) presence rises to the top.
-- **Live light tint.** Each room's background is tinted with the **average colour of the lights that are on** in it — RGB lights use their colour, colour-temperature lights are converted to an approximate RGB. The tint is a left-to-right gradient that fades out so badges stay readable.
+- **Two views in one card.** A compact **collapsed** view shows the top _N_ rooms by presence (floor-agnostic). Tap the toggle to **expand** into the full per-floor breakdown. The state can persist across reloads.
+- **Dynamic presence sorting.** Currently-occupied rooms always come first on the compact view, then rooms are ordered by _most recent_ presence.
+- **Live light tint.** Each room's background is tinted with the **average colour of the lights that are on**.
 - **Floor headers with climate.** Each floor header shows the **median temperature and median humidity** of its rooms.
-- **Presence badge.** A corner badge shows a walking icon when a room is occupied, or a relative "last seen" time when it isn't (`just now`, `11m ago`, `1h ago`, `Yesterday`, weekday name, then a date).
-- **Automatic light detection.** Lights are pulled automatically from each room's HA **area** — add a bulb to the area later and it's included with no config change. You can exclude specific lights or add extra ones from outside the area.
+- **Presence badge.** A corner badge shows when a room is occupied, or a relative "last seen" time when it isn't.
+
+- **Super fast and semi-automatic setup from the UI** using a full visual editor: enable floors discovered from HA, add rooms from areas, and pick presence / temperature / humidity sensors, with suggestions drawn from each area.
+- **Automatic light detection.** Lights are pulled automatically from each room's HA **area**: add a bulb to the area later and it's included **with no config change**. You can exclude specific lights or add extra ones from outside the area.
 - **Per-room actions.** Full Home Assistant `tap_action` / `hold_action` / `double_tap_action` support.
 - **Extra sensors.** Show any additional readings (CO₂, motion count, power, …) as chips on the room card.
-- **Built from the UI.** A full visual editor: enable floors discovered from HA, add rooms from areas, and pick presence / temperature / humidity sensors — with suggestions drawn from each area.
+
+## Images
+### Compact view
+<img src="img/compact.png" width="50%">
+
+### Expanded view
+<img src="img/expanded.png" width="50%">
+
+### Configuration
+<img src="img/config.png" width="50%">
 
 ## Installation
 
@@ -23,7 +34,7 @@ Rooms and floors continuously re-sort themselves by presence, each room lights u
 1. Open HACS → **Custom repositories**.
 2. Add this repository URL, category: **Dashboard**.
 3. Install **Advanced Room Card**.
-4. Fully reload your browser (empty-cache reload — HA caches card resources aggressively).
+4. Fully reload your browser (empty-cache reload, HA caches card resources aggressively).
 
 ### Manual
 
@@ -35,13 +46,37 @@ Rooms and floors continuously re-sort themselves by presence, each room lights u
 
 ## Getting started
 
-Add the card to a dashboard and open its visual editor:
+**⚠️ For the card to work best, make sure you have properly set up all the floors and areas, and have assigned each device to an area.**
+
+Add the card to a dashboard, look for _Advanced Room Card_ and open its visual editor:
 
 1. Under **Floors**, add a floor. The editor lists the floors it discovered from your Home Assistant setup — pick the ones you want. (An **Unassigned areas** bucket is offered for rooms whose areas have no floor.)
 2. Inside a floor, add rooms from that floor's areas. Adding a room from an area **auto-fills** its name, icon, and the first matching presence / temperature / humidity sensors it finds.
 3. Fine-tune each room: sensors, lights, extra sensors, and tap actions.
 
-That's it — the card sorts and tints itself from there.
+That's it! The card sorts and tints itself from there.
+
+## How sorting works
+
+Automatic sorting only works on the compact view to show you, in a dynamic fashion, the latest occupied rooms.
+On the expanded view, the position of the floors and areas will stay as indicated in the initial configuration. You can modify the order of rooms and areas in the config UI.
+
+
+## Material used and how to get the best out of this card
+
+In order to detect presence accurately, you need to have the proper sensors and tools depending on your house layout and configuration.
+
+A general rule of thumb is to place _presence_ sensors in rooms where people tend to stay still, such as living room, bathroom, bedroom etc. Whereas rooms dedicated for passage should get _motion_ sensors. The reason is that presence sensors are great for picking up presence even if you stay still, whereas motion sensor will stop reporting occupancy when you don't move.
+
+The catch is that motion sensors are usually cheaper and easier to place around because they often work on batteries, whereas _most_ presence sensors need to be wired to electricity to work.
+On big rooms, or open spaces, my advice is that you should pick a presence sensor that is capable of separating your monitored zone is various sub-zones. For example, a wide living room with a kitchen could be divided into 2 or more spaces, which will tremendously help with automations.
+
+Here are some devices I can **confidently** recommend:
+- [Sonoff SenseGuard Motion](https://sonoff.tech/products/sonoff-senseguard-motion-gen2-zigbee-motion-sensor-snzb-03pr2?ref=45&utm_source=affiliate) - Very affordable and efficient battery-powered motion sensor (ZigBee). I use it for the stairs and corridors 
+- [Aqara FP300](https://geni.us/plassonade_fp300) - Excellent battery-powered presence sensor (no zone management) (ZigBee or Thread). Currently using it in my small living room.
+- [Aqara FP2](https://geni.us/plassonade_aqarafp2) - Great presence sensor with zone management, up to 40sqm (Wifi). I use it for the biggest rooms.
+- [Shelly Presence Gen4](https://geni.us/presence_shelly_gen4) - Powerful presence sensor with zone management for advanced use, ultra customizable for specific situations (ZigBee or Matter over Wifi)
+
 
 ## Configuration
 
@@ -89,12 +124,6 @@ That's it — the card sorts and tints itself from there.
 
 `tap_action`, `hold_action`, and `double_tap_action` accept the standard Home Assistant action config, supporting: `more-info`, `toggle`, `navigate`, `url`, `call-service` / `perform-action`, and `none`. When an action omits its `entity`, the room's `presence_entity` is used as the fallback target.
 
-## How sorting works
-
-- **Rooms** (within a floor, and in the collapsed list): occupied rooms first, then by most recent presence (descending).
-- **Floors:** floors with any occupied room first, then by the most recent presence among their rooms.
-- **Collapsed view:** all rooms across all floors are flattened, sorted by the room rule, and the top `max_rooms` are shown — no floor headers.
-
 ## Example configuration
 
 ```yaml
@@ -133,6 +162,15 @@ floors:
         presence_entity: binary_sensor.bedroom_presence
         temperature_entity: sensor.bedroom_temperature
 ```
+
+## Roadmap
+
+Add sorting flexibility for both the compact and expanded view.
+Add other ways of sorting.
+Add activity recognition to show the inferred activity on each room.
+Add custom label design (CO2, PPM...)
+
+
 
 ## Development
 
