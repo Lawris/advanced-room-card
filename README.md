@@ -25,7 +25,7 @@ A custom Lovelace card that leverages [Home Assistant](https://www.home-assistan
 <img src="img/expanded.webp" width="50%">
 
 ### Configuration
-<img src="img/config.webp" width="50%">
+<img src="img/config.webp" width="85%">
 
 ## Installation
 
