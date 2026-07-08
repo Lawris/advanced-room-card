@@ -1,6 +1,6 @@
 # Advanced Room Card
 
-<img src="img/hero.png" width="50%">
+<img src="img/hero.webp" width="50%">
 
 A custom Lovelace card that leverages [Home Assistant](https://www.home-assistant.io/)'s **Floors and Areas** feature to give you a **presence-aware, overview of your home**.
 
@@ -19,13 +19,13 @@ A custom Lovelace card that leverages [Home Assistant](https://www.home-assistan
 
 ## Images
 ### Compact view
-<img src="img/compact.png" width="50%">
+<img src="img/compact.webp" width="50%">
 
 ### Expanded view
-<img src="img/expanded.png" width="50%">
+<img src="img/expanded.webp" width="50%">
 
 ### Configuration
-<img src="img/config.png" width="50%">
+<img src="img/config.webp" width="50%">
 
 ## Installation
 
