@@ -339,7 +339,8 @@ export class AdvancedRoomCard extends LitElement {
 
   /** Flattens all rooms across floors, sorted globally by presence. */
   private _topRooms(): DerivedRoom[] {
-    const floors = this._deriveAll();
+    // Inner sorting is skipped; the flat list is re-sorted by presence below.
+    const floors = this._deriveAll(false);
     const flat: DerivedRoom[] = floors.flatMap((f) => f.rooms);
     flat.sort((a, b) => {
       if (a.occupied !== b.occupied) return a.occupied ? -1 : 1;
@@ -429,14 +430,20 @@ export class AdvancedRoomCard extends LitElement {
     return { config: room, occupied, lastPresence, temp, humidity, tint };
   }
 
-  protected _deriveFloor(floor: FloorConfig): DerivedFloor {
+  protected _deriveFloor(
+    floor: FloorConfig,
+    sortRooms = true,
+  ): DerivedFloor {
     const rooms = (floor.rooms || []).map((r) => this._deriveRoom(r));
 
-    // Sort: occupied first, then by lastPresence desc.
-    rooms.sort((a, b) => {
-      if (a.occupied !== b.occupied) return a.occupied ? -1 : 1;
-      return b.lastPresence - a.lastPresence;
-    });
+    // Presence sort (occupied first, then most recent) — only when requested.
+    // The expanded view keeps rooms in the configured order.
+    if (sortRooms) {
+      rooms.sort((a, b) => {
+        if (a.occupied !== b.occupied) return a.occupied ? -1 : 1;
+        return b.lastPresence - a.lastPresence;
+      });
+    }
 
     const medianTemp = median(
       rooms.map((r) => r.temp).filter((v): v is number => v !== null),
@@ -460,12 +467,18 @@ export class AdvancedRoomCard extends LitElement {
     };
   }
 
-  protected _deriveAll(): DerivedFloor[] {
-    const floors = (this._config.floors || []).map((f) => this._deriveFloor(f));
-    floors.sort((a, b) => {
-      if (a.anyOccupied !== b.anyOccupied) return a.anyOccupied ? -1 : 1;
-      return b.lastPresence - a.lastPresence;
-    });
+  protected _deriveAll(sort = true): DerivedFloor[] {
+    const floors = (this._config.floors || []).map((f) =>
+      this._deriveFloor(f, sort),
+    );
+    // Presence sort of floors — only when requested. The expanded view keeps
+    // floors in the configured order.
+    if (sort) {
+      floors.sort((a, b) => {
+        if (a.anyOccupied !== b.anyOccupied) return a.anyOccupied ? -1 : 1;
+        return b.lastPresence - a.lastPresence;
+      });
+    }
     return floors;
   }
 
@@ -477,7 +490,8 @@ export class AdvancedRoomCard extends LitElement {
     void this._tick;
 
     if (this._expanded) {
-      const floors = this._deriveAll();
+      // Configured order — no presence sorting when expanded.
+      const floors = this._deriveAll(false);
       return html`
         <ha-card>
           ${this._renderHeader(true)}
