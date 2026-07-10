@@ -165,10 +165,11 @@ floors:
 
 ## Roadmap
 
-Add sorting flexibility for both the compact and expanded view.
-Add other ways of sorting.
-Add activity recognition to show the inferred activity on each room.
-Add custom label design (CO2, PPM...)
+- Add sorting flexibility for both the compact and expanded view.
+- Add other ways of sorting.
+- Add activity recognition to show the inferred activity on each room.
+- Add custom label design (CO2, PPM...)
+- Add heating/cooling data per room/floor
 
 
 
