@@ -17,6 +17,12 @@ A custom Lovelace card that leverages [Home Assistant](https://www.home-assistan
 - **Per-room actions.** Full Home Assistant `tap_action` / `hold_action` / `double_tap_action` support.
 - **Extra sensors.** Show any additional readings (CO₂, motion count, power, …) as chips on the room card.
 
+## Youtube video
+I also made a video showcasing this card and how to install it on your Home Assistant instance:
+
+[![Watch the Youtube video](img/yt_thumbnail.webp)](https://www.youtube.com/watch?v=msdjtYXhyrk)
+
+
 ## Images
 ### Compact view
 <img src="img/compact.webp" width="50%">
