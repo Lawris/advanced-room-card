@@ -72,7 +72,8 @@ The catch is that motion sensors are usually cheaper and easier to place around 
 On big rooms, or open spaces, my advice is that you should pick a presence sensor that is capable of separating your monitored zone is various sub-zones. For example, a wide living room with a kitchen could be divided into 2 or more spaces, which will tremendously help with automations.
 
 Here are some devices I can **confidently** recommend:
-- [Sonoff SenseGuard Motion](https://sonoff.tech/products/sonoff-senseguard-motion-gen2-zigbee-motion-sensor-snzb-03pr2?ref=45&utm_source=affiliate) - Very affordable and efficient battery-powered motion sensor (ZigBee). I use it for the stairs and corridors 
+- [Sonoff SenseGuard Motion](https://sonoff.tech/products/sonoff-senseguard-motion-gen2-zigbee-motion-sensor-snzb-03pr2?ref=45&utm_source=affiliate) - Very affordable and efficient battery-powered motion sensor (ZigBee). I use it for the stairs and corridors
+- [Sonoff SenseGuard Presence](https://sonoff.tech/products/sonoff-senseguard-presence-core-24ghz-zigbee-human-presence-sensor-snzb-06p24?ref=45&utm_source=affiliate) - Affordable presence sensor (no zone management) with custom detection range (ZigBee). Using it for my bedroom where it's pointed towards the corridor, I set the detection range on the medium setting to avoid false positives.
 - [Aqara FP300](https://geni.us/plassonade_fp300) - Excellent battery-powered presence sensor (no zone management) (ZigBee or Thread). Currently using it in my small living room.
 - [Aqara FP2](https://geni.us/plassonade_aqarafp2) - Great presence sensor with zone management, up to 40sqm (Wifi). I use it for the biggest rooms.
 - [Shelly Presence Gen4](https://geni.us/presence_shelly_gen4) - Powerful presence sensor with zone management for advanced use, ultra customizable for specific situations (ZigBee or Matter over Wifi)
