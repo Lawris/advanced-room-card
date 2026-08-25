@@ -8,6 +8,7 @@ import type {
   FloorConfig,
   RoomConfig,
   ExtraSensorConfig,
+  PowerSwitchConfig,
 } from "./types.js";
 
 /* ── Icon paths ── */
@@ -200,6 +201,9 @@ export class AdvancedRoomCardEditor extends LitElement {
       domain: "sensor",
       deviceClasses: ["humidity"],
     });
+  }
+  private _switchCandidates(areaId: string | undefined): string[] {
+    return this._areaEntities(areaId, { domain: "switch" });
   }
 
   private _addRoom(floorIdx: number, areaId?: string): void {
@@ -520,6 +524,7 @@ export class AdvancedRoomCardEditor extends LitElement {
           )}
 
           ${this._renderLights(floorIdx, roomIdx, room)}
+          ${this._renderPowerSwitches(floorIdx, roomIdx, room)}
           ${this._renderExtraSensors(floorIdx, roomIdx, room)}
 
           <ha-expansion-panel
@@ -580,6 +585,17 @@ export class AdvancedRoomCardEditor extends LitElement {
 
   private _areaLights(areaId: string | undefined): string[] {
     return this._areaEntities(areaId, { domain: "light" });
+  }
+
+  /** Mirrors the card: explicit override OR area + additional − excluded. */
+  private _effectiveLights(room: RoomConfig): string[] {
+    if (room.light_entities?.length) return room.light_entities;
+    const excluded = new Set(room.excluded_lights || []);
+    const set = new Set(
+      this._areaLights(room.area_id).filter((e) => !excluded.has(e)),
+    );
+    for (const e of room.additional_lights || []) set.add(e);
+    return [...set];
   }
 
   /**
@@ -822,6 +838,150 @@ export class AdvancedRoomCardEditor extends LitElement {
     `;
   }
 
+  private _renderPowerSwitches(
+    floorIdx: number,
+    roomIdx: number,
+    room: RoomConfig,
+  ): TemplateResult {
+    const switches = room.power_switches || [];
+    const lights = this._effectiveLights(room);
+    const setSwitches = (next: PowerSwitchConfig[]) =>
+      this._updateRoom(floorIdx, roomIdx, {
+        power_switches: next.length ? next : undefined,
+      });
+    const configured = new Set(switches.map((sw) => sw.entity));
+    const candidates = this._switchCandidates(room.area_id).filter(
+      (e) => !configured.has(e),
+    );
+
+    return html`
+      <div class="subsection">
+        <div class="section-head sub"><span>Wall switches</span></div>
+        <p class="hint">
+          Lights behind an <code>off</code> switch keep reporting their last
+          state. List the switch here and the card treats them as off.
+        </p>
+
+        ${switches.map((sw, si) => {
+          const gatesAll = sw.lights === undefined;
+          const gated = new Set(sw.lights || []);
+          const patchSwitch = (patch: Partial<PowerSwitchConfig>) =>
+            setSwitches(
+              switches.map((s, i) => (i === si ? { ...s, ...patch } : s)),
+            );
+          return html`
+            <div class="switch-entry">
+              <div class="row">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  label="Switch"
+                  .value=${sw.entity}
+                  .includeDomains=${[
+                    "switch",
+                    "light",
+                    "binary_sensor",
+                    "input_boolean",
+                  ]}
+                  allow-custom-entity
+                  @value-changed=${(ev: CustomEvent) => {
+                    if (!ev.detail.value) {
+                      setSwitches(switches.filter((_, i) => i !== si));
+                      return;
+                    }
+                    patchSwitch({ entity: ev.detail.value });
+                  }}
+                ></ha-entity-picker>
+                <ha-icon-button
+                  .path=${mdiClose}
+                  label="Remove switch"
+                  @click=${() =>
+                    setSwitches(switches.filter((_, i) => i !== si))}
+                ></ha-icon-button>
+              </div>
+
+              <label class="toggle-row">
+                <ha-switch
+                  .checked=${gatesAll}
+                  @change=${(ev: Event) => {
+                    const on = (ev.target as HTMLInputElement).checked;
+                    patchSwitch({ lights: on ? undefined : [...lights] });
+                  }}
+                ></ha-switch>
+                <span>Cuts power to every light in this room</span>
+              </label>
+
+              ${gatesAll
+                ? nothing
+                : lights.length === 0
+                  ? html`<p class="hint">
+                      No lights resolved for this room yet.
+                    </p>`
+                  : html`
+                      <div class="light-list">
+                        ${lights.map((lid) => {
+                          const friendly =
+                            this.hass.states[lid]?.attributes?.friendly_name ||
+                            lid;
+                          return html`
+                            <label class="toggle-row">
+                              <ha-switch
+                                .checked=${gated.has(lid)}
+                                @change=${(ev: Event) => {
+                                  const on = (ev.target as HTMLInputElement)
+                                    .checked;
+                                  const next = new Set(gated);
+                                  if (on) next.add(lid);
+                                  else next.delete(lid);
+                                  patchSwitch({
+                                    lights: lights.filter((l) => next.has(l)),
+                                  });
+                                }}
+                              ></ha-switch>
+                              <span class="light-label">
+                                <span class="light-name">${friendly}</span>
+                                <span class="light-eid">${lid}</span>
+                              </span>
+                            </label>
+                          `;
+                        })}
+                      </div>
+                    `}
+            </div>
+          `;
+        })}
+
+        <button
+          class="add-blank"
+          @click=${() => setSwitches([...switches, { entity: "" }])}
+        >
+          + Add switch
+        </button>
+
+        ${candidates.length
+          ? html`
+              <div class="suggestion-row">
+                <span class="suggestion-label">From area:</span>
+                <div class="floor-chips small">
+                  ${candidates.map((eid) => {
+                    const friendly =
+                      this.hass.states[eid]?.attributes?.friendly_name || eid;
+                    return html`<button
+                      class="chip-btn"
+                      title=${eid}
+                      @click=${() =>
+                        setSwitches([...switches, { entity: eid }])}
+                    >
+                      ${friendly}
+                    </button>`;
+                  })}
+                </div>
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
   private _renderExtraSensors(
     floorIdx: number,
     roomIdx: number,
@@ -1025,6 +1185,16 @@ export class AdvancedRoomCardEditor extends LitElement {
       flex-direction: column;
       gap: 4px;
       padding: 4px 0;
+    }
+    .switch-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--divider-color);
+    }
+    .switch-entry:last-of-type {
+      border-bottom: none;
     }
     .light-label {
       display: flex;

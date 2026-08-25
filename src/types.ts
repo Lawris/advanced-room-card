@@ -83,6 +83,17 @@ export interface ExtraSensorConfig {
   name?: string;
 }
 
+/**
+ * A wall switch that cuts power to lights. While the switch is `off` the lights
+ * downstream are unpowered but keep reporting their last known state, so the
+ * card must treat them as off rather than trusting that state.
+ */
+export interface PowerSwitchConfig {
+  entity: string;
+  /** Lights this switch cuts power to. Omit to gate every light in the room. */
+  lights?: string[];
+}
+
 export interface RoomConfig {
   id: string;
   name: string;
@@ -100,6 +111,8 @@ export interface RoomConfig {
   additional_lights?: string[];
   /** Lights from the auto-derived set to exclude. */
   excluded_lights?: string[];
+  /** Wall switches cutting power to the room's lights. */
+  power_switches?: PowerSwitchConfig[];
   extra_sensors?: ExtraSensorConfig[];
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
