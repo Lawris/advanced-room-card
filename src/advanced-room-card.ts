@@ -28,6 +28,14 @@ function isPresent(s: HassEntity | undefined): boolean {
   return !!s && PRESENCE_ON.has(s.state);
 }
 
+/**
+ * True when a wall switch is cutting power. Only an explicit `off` counts —
+ * an `unavailable`/`unknown` switch says nothing about the lights behind it.
+ */
+function isPowerCut(s: HassEntity | undefined): boolean {
+  return !!s && s.state === "off";
+}
+
 function lastChanged(s: HassEntity | undefined): number {
   if (!s) return 0;
   const t = new Date(s.last_changed).getTime();
@@ -396,6 +404,19 @@ export class AdvancedRoomCard extends LitElement {
     return [...set];
   }
 
+  /**
+   * Lights left unpowered by an `off` wall switch. Their reported state is
+   * stale, so they must not contribute to the tint.
+   */
+  private _unpoweredLights(room: RoomConfig, lights: string[]): Set<string> {
+    const out = new Set<string>();
+    for (const sw of room.power_switches || []) {
+      if (!sw.entity || !isPowerCut(this.hass.states[sw.entity])) continue;
+      for (const lid of sw.lights ?? lights) out.add(lid);
+    }
+    return out;
+  }
+
   protected _deriveRoom(room: RoomConfig): DerivedRoom {
     const hass = this.hass;
     const presenceState = room.presence_entity
@@ -416,10 +437,13 @@ export class AdvancedRoomCard extends LitElement {
     const humVal = humState ? parseFloat(humState.state) : NaN;
     const humidity = Number.isFinite(humVal) ? humVal : null;
 
-    // Light tint: avg RGB of on-lights from the effective light set.
+    // Light tint: avg RGB of on-lights from the effective light set, skipping
+    // any whose wall switch is off.
     const effective = this._effectiveLights(room);
+    const unpowered = this._unpoweredLights(room, effective);
     const colors: Array<[number, number, number]> = [];
     for (const lid of effective) {
+      if (unpowered.has(lid)) continue;
       const ls = hass.states[lid];
       if (!ls || ls.state !== "on") continue;
       const rgb = lightToRgb(ls);

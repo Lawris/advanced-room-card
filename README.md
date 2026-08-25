@@ -120,12 +120,25 @@ Here are some devices I can **confidently** recommend:
 | `light_entities`     | string[]       | auto from area   | **Overrides** auto-detection — tint uses exactly these lights.                           |
 | `additional_lights`  | string[]       | —                | Extra lights to include on top of the area's auto-detected set.                          |
 | `excluded_lights`    | string[]       | —                | Lights from the auto-detected set to exclude.                                            |
+| `power_switches`     | list           | —                | Wall switches cutting power to the room's lights. Each: `entity`, optional `lights`.     |
 | `extra_sensors`      | list           | —                | Extra readings shown as chips. Each: `entity`, optional `icon`, optional `name`.         |
 | `tap_action`         | action         | —                | Standard HA action config.                                                               |
 | `hold_action`        | action         | —                | Standard HA action config.                                                               |
 | `double_tap_action`  | action         | —                | Standard HA action config.                                                               |
 
 > **Lights:** by default the card uses every `light.*` entity in the room's `area_id` (including lights whose area is inherited from their device). Add a light to the area in HA and it's picked up automatically. Use `excluded_lights` / `additional_lights` to adjust, or `light_entities` to take full manual control.
+
+> **Wall switches:** a light cut off at the wall stops reporting and keeps its last known state, so the card would otherwise still paint the room as lit. List the switch under `power_switches` and any light behind it counts as off while that switch is `off`. Omit `lights` and the switch gates every light in the room; set it to gate only part of them:
+>
+> ```yaml
+> power_switches:
+>   - entity: switch.kitchen_wall          # cuts every light in the room
+>   - entity: switch.kitchen_counter_wall  # cuts only these
+>     lights:
+>       - light.kitchen_counter
+> ```
+>
+> Only an explicit `off` counts as a cut — an `unavailable` or `unknown` switch says nothing about the lights behind it, so they are left alone.
 
 ### Actions
 
@@ -150,6 +163,8 @@ floors:
         humidity_entity: sensor.living_room_humidity
         excluded_lights:
           - light.living_room_tv_backlight
+        power_switches:
+          - entity: switch.living_room_wall
         extra_sensors:
           - entity: sensor.living_room_co2
             icon: mdi:molecule-co2
